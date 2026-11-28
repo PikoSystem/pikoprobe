@@ -1,0 +1,5 @@
+/bin/
+/dist/
+*.key
+.env
+/state/
