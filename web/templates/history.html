@@ -1,0 +1,34 @@
+{{define "content"}}
+{{with .Data}}
+<p class="crumb"><a href="/">Latency matrix</a></p>
+<h1>{{.Src}} to {{.Dst}}</h1>
+{{with .SrcSub}}<p class="muted">From {{.}}</p>{{end}}
+
+<nav class="ranges" aria-label="Time range">
+{{range .Links}}<a href="{{.Link}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+</nav>
+
+<dl class="stats">
+  <div><dt>Average RTT</dt><dd>{{.Stats.avg}}</dd></div>
+  <div><dt>Worst RTT</dt><dd>{{.Stats.max}}</dd></div>
+  <div><dt>Loss</dt><dd>{{.Stats.loss}}</dd></div>
+</dl>
+
+{{with .Chart}}
+<figure class="chart">
+{{if .Empty}}<p class="empty">No data in this range yet.</p>{{else}}
+<svg viewBox="0 0 {{.W}} {{.H}}" role="img" aria-label="Round-trip time chart">
+  {{range .YTicks}}<line class="grid" x1="{{$.Data.Chart.Left}}" x2="{{$.Data.Chart.W}}" y1="{{.Pos}}" y2="{{.Pos}}"/><text class="axis" x="{{$.Data.Chart.Left}}" dx="-6" y="{{.Pos}}" dy="4" text-anchor="end">{{.Label}}</text>{{end}}
+  {{range .XTicks}}<text class="axis" x="{{.Pos}}" y="{{$.Data.Chart.H}}" dy="-8" text-anchor="middle">{{.Label}}</text>{{end}}
+  {{range .Loss}}<rect class="loss" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"/>{{end}}
+  {{with .Max}}<polyline class="max" points="{{.}}"/>{{end}}
+  {{with .Avg}}<polyline class="avg" points="{{.}}"/>{{end}}
+</svg>
+<figcaption><span class="key avg"></span>average RTT <span class="key max"></span>worst RTT <span class="key loss"></span>loss</figcaption>
+{{end}}
+</figure>
+{{end}}
+
+<p class="muted">Buckets of {{.Step}}. Raw data: <a href="{{.API}}">JSON API</a>.</p>
+{{end}}
+{{end}}

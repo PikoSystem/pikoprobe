@@ -1,0 +1,31 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+{{with .Description}}<meta name="description" content="{{.}}">{{end}}
+{{with .Robots}}<meta name="robots" content="{{.}}">{{end}}
+{{with .Canonical}}<link rel="canonical" href="{{.}}">{{end}}
+<meta name="theme-color" content="#0a1630">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/">{{.Site}}</a>
+    <nav>
+      <a href="/"{{if eq .Nav "matrix"}} aria-current="page"{{end}}>Latency matrix</a>
+      <a href="/probes"{{if eq .Nav "probes"}} aria-current="page"{{end}}>Probes</a>
+      <a href="https://github.com/PikoSystem/pikoprobe">Source</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{{template "content" .}}
+</main>
+<footer class="wrap muted">
+  Measured by <a href="https://github.com/PikoSystem/pikoprobe">PikoProbe</a> {{.Version}}, open-source network monitoring. All times are UTC.
+</footer>
+</body>
+</html>{{end}}

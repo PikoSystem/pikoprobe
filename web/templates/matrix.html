@@ -1,0 +1,40 @@
+{{define "grid"}}
+<div class="scroll"><table class="matrix">
+<thead><tr><th scope="col">{{.Corner}}</th>{{range .Grid.Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{range .Grid.Rows}}<tr><th scope="row">{{.Name}}{{with .Sub}}<small>{{.}}</small>{{end}}</th>{{range .Cells}}<td class="c-{{.Class}}">{{if .Link}}<a href="{{.Link}}" title="{{.Title}}">{{.Text}}{{with .Loss}}<small>{{.}}</small>{{end}}</a>{{else}}{{.Text}}{{end}}</td>{{end}}</tr>
+{{end}}</tbody>
+</table></div>
+{{end}}
+
+{{define "content"}}
+<h1>Latency matrix</h1>
+<p class="lead">Median round-trip time over the last {{.Data.Window}}. {{.Data.Online}} of {{.Data.Probes}} probes online. Generated {{utc .Data.Generated}}.</p>
+
+{{if .Data.Mesh.Rows}}
+<h2>Between probes</h2>
+<p class="muted">ICMP ping from each probe (row) to each other probe (column), 5 packets every 60 seconds. Select a cell for its history.</p>
+{{template "grid" (dict "Grid" .Data.Mesh "Corner" "From \\ To")}}
+{{end}}
+
+{{if .Data.Targets.Rows}}
+<h2>Targets</h2>
+<p class="muted">Each target (row) measured from each probe (column).</p>
+{{template "grid" (dict "Grid" .Data.Targets "Corner" "Target")}}
+{{end}}
+
+{{if and (not .Data.Mesh.Rows) (not .Data.Targets.Rows)}}
+<div class="empty">
+  <h2>No measurements yet</h2>
+  <p>Enroll at least two probes to see the matrix. The README explains how to create an enrollment token and start an agent.</p>
+</div>
+{{end}}
+
+<ul class="legend">
+  <li><span class="c-good">under 30 ms</span></li>
+  <li><span class="c-mid">30 to 100 ms</span></li>
+  <li><span class="c-slow">over 100 ms</span></li>
+  <li><span class="c-lossy">5% loss or more</span></li>
+  <li><span class="c-down">no reply</span></li>
+</ul>
+{{end}}
