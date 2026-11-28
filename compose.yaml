@@ -1,0 +1,67 @@
+# PikoProbe controller with PostgreSQL and ClickHouse.
+#
+#   cp .env.example .env   # then set the three secrets
+#   docker compose up -d
+#
+# The controller listens on 127.0.0.1:8080. Put a TLS reverse proxy in front
+# of it (see deploy/Caddyfile); agents only talk to an https:// controller.
+name: pikoprobe
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pikoprobe
+      POSTGRES_USER: pikoprobe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pikoprobe -d pikoprobe"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: pikoprobe
+      CLICKHOUSE_USER: pikoprobe
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "0"
+    volumes:
+      - ch-data:/var/lib/clickhouse
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  controller:
+    build:
+      context: .
+      target: controller
+    environment:
+      PIKOPROBE_POSTGRES: postgres://pikoprobe:${POSTGRES_PASSWORD}@postgres:5432/pikoprobe?sslmode=disable
+      PIKOPROBE_CLICKHOUSE: http://pikoprobe:${CLICKHOUSE_PASSWORD}@clickhouse:8123/pikoprobe
+      PIKOPROBE_ADMIN_TOKEN: ${PIKOPROBE_ADMIN_TOKEN:?set PIKOPROBE_ADMIN_TOKEN in .env}
+      PIKOPROBE_SITE_NAME: ${PIKOPROBE_SITE_NAME:-PikoProbe}
+      PIKOPROBE_BASE_URL: ${PIKOPROBE_BASE_URL:-}
+      PIKOPROBE_PUBLIC: ${PIKOPROBE_PUBLIC:-false}
+      PIKOPROBE_TRUST_PROXY: ${PIKOPROBE_TRUST_PROXY:-true}
+      PIKOPROBE_ALLOW_PRIVATE: ${PIKOPROBE_ALLOW_PRIVATE:-false}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - controller-data:/var/lib/pikoprobe
+    depends_on:
+      postgres: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  ch-data:
+  controller-data:
