@@ -1,0 +1,44 @@
+[Unit]
+Description=PikoProbe network measurement agent
+Documentation=https://github.com/PikoSystem/pikoprobe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pikoprobe
+Group=pikoprobe
+ExecStart=/usr/local/bin/pikoprobe-agent -state-dir /var/lib/pikoprobe-agent
+Restart=always
+RestartSec=10
+
+StateDirectory=pikoprobe-agent
+StateDirectoryMode=0700
+
+# Raw ICMP sockets for ping; nothing else.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=256M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

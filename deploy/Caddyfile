@@ -1,0 +1,6 @@
+# Example TLS front end for the controller. Caddy gets the certificate.
+# Set PIKOPROBE_TRUST_PROXY=true so probe IPs come from X-Forwarded-For.
+probe.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}
